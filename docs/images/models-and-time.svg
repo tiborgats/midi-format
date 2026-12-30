@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" width="960" height="370" role="img">
+<title>Smf, Clip, Music views and time coordinate systems</title>
+<desc>Shows the two mutable file models (Smf for .mid/.rmi with tracks, events, ticks, ports; Clip for .midi2 with profiles, before, after, groups) linked by convert, and the derived read-only Music view computed from Smf with Notes, TempoMap (Tick to Duration), BarMap (Tick to BarBeat), quarters (Tick to Fraction), Cursor/ChannelState, and decoded texts/lyrics.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --purple-bg: #ede9fe; --purple-bd: #7c3aed; --purple-tx: #4c1d95;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --purple-bg: #231938; --purple-bd: #a371f7; --purple-tx: #d2a8ff;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="370" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Data models and time coordinate systems</text>
+
+<!-- Left column: File models -->
+<rect x="28" y="60" width="268" height="114" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="44" y="84" font-size="14.5" font-weight="700" fill="var(--blue-tx)" class="mono">Smf <tspan font-weight="400" font-size="12">(mutable · .mid / .rmi)</tspan></text>
+<text x="44" y="108" font-size="12.5" fill="var(--text)">• Tracks &amp; raw events at <tspan class="mono">Tick</tspan>s</text>
+<text x="44" y="128" font-size="12.5" fill="var(--text)">• Port (0..255) × Channel (1..16)</text>
+<text x="44" y="148" font-size="12.5" fill="var(--text)">• Edit, repair, and write back</text>
+
+<rect x="28" y="230" width="268" height="114" rx="8" fill="var(--purple-bg)" stroke="var(--purple-bd)" stroke-width="1.5"/>
+<text x="44" y="254" font-size="14.5" font-weight="700" fill="var(--purple-tx)" class="mono">Clip <tspan font-weight="400" font-size="12">(mutable · .midi2)</tspan></text>
+<text x="44" y="278" font-size="12.5" fill="var(--text)">• MIDI 2.0 packets at <tspan class="mono">Tick</tspan>s</text>
+<text x="44" y="298" font-size="12.5" fill="var(--text)">• Group (1..16) × Channel (1..16)</text>
+<text x="44" y="318" font-size="12.5" fill="var(--text)">• Convert to <tspan class="mono">Smf</tspan> for <tspan class="mono">Music</tspan> view</text>
+
+<line x1="162" y1="178" x2="162" y2="225" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="174" y="206" font-size="12" font-weight="700" fill="var(--text)" class="mono">to_clip() / to_smf()</text>
+
+<!-- Arrow Smf -> Music -->
+<line x1="296" y1="116" x2="386" y2="116" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="344" y="104" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">single_music()</text>
+<text x="344" y="132" font-size="10.5" fill="var(--muted)" text-anchor="middle" class="mono">or music()</text>
+
+<!-- Right container: Music view -->
+<rect x="392" y="56" width="540" height="292" rx="10" fill="var(--card-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="410" y="82" font-size="15" font-weight="700" fill="var(--green-tx)" class="mono">Music&lt;'_&gt; <tspan font-weight="400" font-size="12" fill="var(--muted)">(read-only snapshot — recompute after mutating Smf)</tspan></text>
+
+<!-- Time coordinates sub-box -->
+<rect x="410" y="98" width="504" height="122" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="426" y="120" font-size="13" font-weight="700" fill="var(--green-tx)">Time coordinate conversions from file <tspan class="mono">Tick</tspan></text>
+<text x="426" y="144" font-size="12" font-weight="700" fill="var(--text)" class="mono">TempoMap</text>
+<text x="504" y="144" font-size="12" fill="var(--text)">→ wall-clock <tspan class="mono">Duration</tspan> (<tspan class="mono">time_at</tspan>, <tspan class="mono">time_between</tspan>, <tspan class="mono">tick_at</tspan>)</text>
+<text x="426" y="166" font-size="12" font-weight="700" fill="var(--text)" class="mono">BarMap</text>
+<text x="504" y="166" font-size="12" fill="var(--text)">→ musical <tspan class="mono">BarBeat</tspan> (1-based bar/beat; <tspan class="mono">None</tspan> for frames)</text>
+<text x="426" y="188" font-size="12" font-weight="700" fill="var(--text)" class="mono">quarters</text>
+<text x="504" y="188" font-size="12" fill="var(--text)">→ exact <tspan class="mono">Fraction</tspan> of quarter notes (<tspan class="mono">None</tspan> for frames)</text>
+<text x="426" y="209" font-size="11" fill="var(--muted)"><tspan class="mono">Division::Unknown</tspan> gives <tspan class="mono">None</tspan>; damaged Track 0 marks timing uncertain.</text>
+
+<!-- Bottom 3 cards inside Music -->
+<rect x="410" y="236" width="158" height="96" rx="8" fill="var(--bg)" stroke="var(--border)"/>
+<text x="489" y="260" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">Notes</text>
+<text x="489" y="280" font-size="11.5" fill="var(--muted)" text-anchor="middle">paired start + end,</text>
+<text x="489" y="296" font-size="11.5" fill="var(--muted)" text-anchor="middle">window queries,</text>
+<text x="489" y="312" font-size="11.5" fill="var(--muted)" text-anchor="middle">note findings</text>
+
+<rect x="583" y="236" width="158" height="96" rx="8" fill="var(--bg)" stroke="var(--border)"/>
+<text x="662" y="260" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">Cursor / State</text>
+<text x="662" y="280" font-size="11.5" fill="var(--muted)" text-anchor="middle">ChannelState at any</text>
+<text x="662" y="296" font-size="11.5" fill="var(--muted)" text-anchor="middle">tick (CC, bank, RPN,</text>
+<text x="662" y="312" font-size="11.5" fill="var(--muted)" text-anchor="middle">sounding notes)</text>
+
+<rect x="756" y="236" width="158" height="96" rx="8" fill="var(--bg)" stroke="var(--border)"/>
+<text x="835" y="260" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">texts / lyrics</text>
+<text x="835" y="280" font-size="11.5" fill="var(--muted)" text-anchor="middle">encoding-resolved</text>
+<text x="835" y="296" font-size="11.5" fill="var(--muted)" text-anchor="middle">titles, markers, and</text>
+<text x="835" y="312" font-size="11.5" fill="var(--muted)" text-anchor="middle">parsed RP-026 lyrics</text>
+</svg>

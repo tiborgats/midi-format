@@ -1,0 +1,27 @@
+# Calls that can panic, abort, or take memory without saying when there is none, and that no lint names.
+# The allowed ways stand in src/mem.rs.
+#
+# Each path begins with the crate that the crate itself loads: `core` or `alloc`. Clippy passes over a
+# path with `std` in silence, because a `no_std` crate does not load it. Those that are only in `std`
+# stand here for the day on which one does.
+disallowed-methods = [
+  "alloc::vec::Vec::push", "alloc::vec::Vec::extend_from_slice", "alloc::vec::Vec::with_capacity", "alloc::vec::Vec::insert",
+  "alloc::vec::Vec::remove", "alloc::vec::Vec::swap_remove", "alloc::vec::Vec::resize", "alloc::vec::Vec::resize_with",
+  "alloc::vec::Vec::splice", "alloc::vec::Vec::reserve",
+  "alloc::vec::Vec::reserve_exact", "alloc::vec::Vec::split_off", "alloc::vec::Vec::drain", "alloc::vec::Vec::append",
+  "alloc::vec::Vec::shrink_to_fit", "alloc::vec::Vec::into_boxed_slice", "core::iter::Extend::extend",
+  "core::iter::FromIterator::from_iter", "core::iter::Iterator::collect", "core::iter::Iterator::sum", "core::iter::Iterator::product", "core::iter::Iterator::step_by",
+  # Counted by the library, with its own check of the sum: src/numbered.rs does the same without.
+  "core::iter::Iterator::count", "core::iter::Iterator::enumerate", "core::iter::Iterator::position", "core::iter::Iterator::rposition",
+  "core::clone::Clone::clone", "alloc::string::String::push", "alloc::string::String::push_str",
+  "alloc::string::String::with_capacity", "alloc::string::String::reserve", "alloc::string::String::reserve_exact",
+  "alloc::string::String::insert", "alloc::string::String::insert_str", "alloc::string::String::from_utf8_lossy",
+  "alloc::string::ToString::to_string", "alloc::borrow::ToOwned::to_owned", "alloc::boxed::Box::new",
+  "slice::to_vec", "slice::concat", "slice::repeat", "slice::sort", "slice::sort_by", "slice::sort_by_key",
+  "slice::sort_unstable", "slice::sort_unstable_by", "slice::sort_unstable_by_key", "slice::copy_from_slice",
+  "slice::clone_from_slice", "slice::split_at", "slice::split_at_mut", "slice::chunks", "slice::chunks_exact",
+  "slice::windows", "slice::swap", "slice::reverse", "slice::rotate_left", "slice::copy_within", "str::repeat", "str::parse", "core::str::FromStr::from_str",
+  "core::time::Duration::from_secs_f64", "core::time::Duration::from_secs_f32", "std::process::abort",
+]
+disallowed-macros = ["alloc::format", "alloc::vec", "core::assert", "core::assert_eq", "core::assert_ne", "core::debug_assert", "core::debug_assert_eq", "core::debug_assert_ne", "std::print", "std::println", "std::dbg"]
+disallowed-types = ["std::collections::HashMap", "alloc::collections::BTreeMap", "alloc::collections::BTreeSet", "alloc::collections::BinaryHeap", "alloc::collections::VecDeque", "alloc::rc::Rc", "alloc::sync::Arc", "core::cell::RefCell"]

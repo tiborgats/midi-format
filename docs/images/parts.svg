@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 650" width="980" height="650" role="img">
+<title>Architecture and modules of midi-format</title>
+<desc>Top: File workflows. Raw bytes (.mid, .rmi, .midi2) go through read() into Report plus Content (either Smf or Clip, convertible both ways). Smf derives Music (notes, seconds, bars, lyrics) and supports smf::edit and smf::build (including repair/settle) before write(). Clip supports clip::build and settle before write(). Bottom: Live workflows. MIDI 1.0 bytes flow through ByteStream/ByteWriter to Channel/System messages; translate converts between MIDI 1.0 and MIDI 2.0 messages; message::packet converts between MIDI 2.0 messages and Packet; live::PacketStream frames incoming u32 words into Packets.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --neut-bg: #f3f4f6; --neut-bd: #9ca3af;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --purple-bg: #ede9fe; --purple-bd: #7c3aed; --purple-tx: #4c1d95;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --neut-bg: #161b22; --neut-bd: #484f58;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --purple-bg: #231938; --purple-bd: #a371f7; --purple-tx: #d2a8ff;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+</defs>
+
+<rect width="980" height="650" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+
+<!-- FILES SECTION -->
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Files (.mid, .rmi, .midi2)</text>
+
+<!-- Input bytes -->
+<rect x="28" y="168" width="128" height="72" rx="8" fill="var(--neut-bg)" stroke="var(--neut-bd)" stroke-width="1.5"/>
+<text x="92" y="198" font-size="15" font-weight="700" fill="var(--text)" text-anchor="middle">Bytes</text>
+<text x="92" y="218" font-size="11" fill="var(--muted)" text-anchor="middle" class="mono">.mid .rmi .midi2</text>
+
+<!-- Report -->
+<rect x="234" y="54" width="236" height="66" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.5"/>
+<text x="352" y="81" font-size="15" font-weight="700" fill="var(--amber-tx)" text-anchor="middle" class="mono">Report</text>
+<text x="352" y="101" font-size="12.5" fill="var(--muted)" text-anchor="middle">faults, byte places, byte account</text>
+
+<!-- Dashed Content box -->
+<rect x="222" y="136" width="260" height="232" rx="10" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="236" y="155" font-size="11.5" font-weight="700" fill="var(--muted)" class="mono">Content (one of)</text>
+
+<!-- Smf -->
+<rect x="234" y="166" width="236" height="68" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="352" y="194" font-size="15" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">smf::Smf</text>
+<text x="352" y="214" font-size="12.5" fill="var(--muted)" text-anchor="middle">.mid or .rmi: tracks &amp; events</text>
+
+<!-- Clip -->
+<rect x="234" y="286" width="236" height="68" rx="8" fill="var(--purple-bg)" stroke="var(--purple-bd)" stroke-width="1.5"/>
+<text x="352" y="314" font-size="15" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">clip::Clip</text>
+<text x="352" y="334" font-size="12" fill="var(--muted)" text-anchor="middle">.midi2 · <tspan class="mono">clip::build</tspan> · settle</text>
+
+<!-- Convert arrow -->
+<line x1="352" y1="238" x2="352" y2="281" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="364" y="264" font-size="12.5" font-weight="700" fill="var(--text)" class="mono">convert</text>
+
+<!-- Music -->
+<rect x="556" y="54" width="240" height="66" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="676" y="81" font-size="15" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">music::Music</text>
+<text x="676" y="101" font-size="12.5" fill="var(--muted)" text-anchor="middle">notes, seconds, bars, lyrics, state</text>
+
+<!-- Edit / Build -->
+<rect x="556" y="156" width="240" height="72" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="676" y="184" font-size="14" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">smf::edit · smf::build</text>
+<text x="676" y="204" font-size="12" fill="var(--muted)" text-anchor="middle">cut, join, transpose, add, settle</text>
+
+<!-- Write gate -->
+<rect x="556" y="274" width="240" height="80" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="676" y="302" font-size="14.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">write()</text>
+<text x="676" y="321" font-size="12" fill="var(--muted)" text-anchor="middle">refuses damaged/uncertain until</text>
+<text x="676" y="337" font-size="12" fill="var(--muted)" text-anchor="middle">settled; lists every change</text>
+
+<!-- Output bytes -->
+<rect x="844" y="278" width="108" height="72" rx="8" fill="var(--neut-bg)" stroke="var(--neut-bd)" stroke-width="1.5"/>
+<text x="898" y="308" font-size="15" font-weight="700" fill="var(--text)" text-anchor="middle">Written</text>
+<text x="898" y="328" font-size="12" fill="var(--muted)" text-anchor="middle">bytes + changes</text>
+
+<!-- Read arrows -->
+<path d="M 156 204 L 188 204 L 188 87 L 230 87" fill="none" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="156" y1="204" x2="218" y2="204" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="188" y="222" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">read()</text>
+
+<!-- Smf/Clip to right boxes -->
+<path d="M 470 184 L 512 184 L 512 87 L 552 87" fill="none" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="474" y1="196" x2="552" y2="196" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<path d="M 470 214 L 512 214 L 512 296 L 552 296" fill="none" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="470" y1="324" x2="552" y2="324" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="796" y1="314" x2="840" y2="314" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+
+<!-- Divider -->
+<line x1="28" y1="396" x2="952" y2="396" stroke="var(--border)"/>
+
+<!-- LIVE SECTION -->
+<text x="28" y="428" font-size="17" font-weight="700" fill="var(--text)">Live messages (zero allocation on the hot path)</text>
+
+<rect x="28" y="452" width="116" height="68" rx="8" fill="var(--neut-bg)" stroke="var(--neut-bd)" stroke-width="1.5"/>
+<text x="86" y="481" font-size="14" font-weight="700" fill="var(--text)" text-anchor="middle">Bytes</text>
+<text x="86" y="501" font-size="12" fill="var(--muted)" text-anchor="middle">MIDI 1.0 stream</text>
+
+<rect x="242" y="452" width="152" height="68" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="318" y="481" font-size="14" font-weight="700" fill="var(--blue-tx)" text-anchor="middle">MIDI 1.0</text>
+<text x="318" y="501" font-size="11.5" fill="var(--muted)" text-anchor="middle" class="mono">Channel / System</text>
+
+<rect x="492" y="452" width="152" height="68" rx="8" fill="var(--purple-bg)" stroke="var(--purple-bd)" stroke-width="1.5"/>
+<text x="568" y="481" font-size="14" font-weight="700" fill="var(--purple-tx)" text-anchor="middle">MIDI 2.0</text>
+<text x="568" y="501" font-size="11.5" fill="var(--muted)" text-anchor="middle" class="mono">PacketMessage</text>
+
+<rect x="738" y="452" width="92" height="68" rx="8" fill="var(--purple-bg)" stroke="var(--purple-bd)" stroke-width="1.5"/>
+<text x="784" y="481" font-size="14" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">Packet</text>
+<text x="784" y="501" font-size="11.5" fill="var(--muted)" text-anchor="middle">1–4 u32</text>
+
+<rect x="864" y="452" width="88" height="68" rx="8" fill="var(--neut-bg)" stroke="var(--neut-bd)" stroke-width="1.5"/>
+<text x="908" y="481" font-size="14" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">u32[]</text>
+<text x="908" y="501" font-size="11.5" fill="var(--muted)" text-anchor="middle">UMP stream</text>
+
+<line x1="148" y1="486" x2="238" y2="486" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="193" y="474" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">live</text>
+<text x="193" y="504" font-size="10.5" fill="var(--muted)" text-anchor="middle">ByteStream/Writer</text>
+
+<line x1="398" y1="486" x2="488" y2="486" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="443" y="474" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">translate</text>
+<text x="443" y="504" font-size="10.5" fill="var(--muted)" text-anchor="middle">ToMidi2 / ToMidi1</text>
+
+<line x1="648" y1="486" x2="734" y2="486" stroke="var(--line)" stroke-width="1.8" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="691" y="474" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">message::</text>
+<text x="691" y="504" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">packet</text>
+
+<line x1="860" y1="486" x2="834" y2="486" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="847" y="446" font-size="10.5" fill="var(--muted)" text-anchor="middle">PacketStream</text>
+
+<!-- Footer -->
+<line x1="28" y1="548" x2="952" y2="548" stroke="var(--border)"/>
+<text x="28" y="576" font-size="12" font-weight="700" fill="var(--text)">Shared:</text>
+<text x="90" y="576" font-size="12" fill="var(--muted)"><tspan class="mono">message</tspan> (MIDI 1.0/2.0) · <tspan class="mono">value</tspan> (U7, U14, Channel, Group) · <tspan class="mono">scale</tspan> (M2-115) · <tspan class="mono">names</tspan> · <tspan class="mono">text</tspan> (encodings, lyrics)</text>
+<text x="28" y="602" font-size="12" font-weight="700" fill="var(--text)">Extras:</text>
+<text x="90" y="602" font-size="12" fill="var(--muted)"><tspan class="mono">habit</tspan> &amp; <tspan class="mono">program</tspan> (quirks) · <tspan class="mono">live::syx</tspan> (.syx) · <tspan class="mono">riff</tspan> (.rmi) · <tspan class="mono">bytes</tspan> &amp; <tspan class="mono">mem</tspan> (safe cursor &amp; fallible alloc)</text>
+<text x="28" y="628" font-size="11.5" fill="var(--muted)">For MIDI 2.0 clips, <tspan class="mono">clip::build</tspan> adds messages, closes open notes, snaps off-grid tempo/time signature, and drops damaged packets.</text>
+</svg>

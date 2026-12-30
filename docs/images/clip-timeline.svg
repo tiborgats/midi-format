@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img">
+<title>MIDI 2.0 Clip File (.midi2) layout and grid rules</title>
+<desc>Horizontal timeline of a MIDI Clip File showing SMF2CLIP header, ticks_per_quarter, profiles, before (pre-clip setup including tempo, time signature, CC/bank), StartOfClip, after (music with tempo on 1/24 quarter grid and time signatures on bar boundaries), EndOfClip, and after_end (faulty tail). Shows settle_places() snapping an off-grid tempo at tick 490 left to tick 480.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --neut-bg: #f3f4f6; --neut-bd: #9ca3af;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --purple-bg: #ede9fe; --purple-bd: #7c3aed; --purple-tx: #4c1d95;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --red-bg: #fee2e2; --red-bd: #dc2626; --red-tx: #7f1d1d;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --neut-bg: #161b22; --neut-bd: #484f58;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --purple-bg: #231938; --purple-bd: #a371f7; --purple-tx: #d2a8ff;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --red-bg: #331619; --red-bd: #f85149; --red-tx: #ffdcd7;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--amber-bd)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="320" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Structure of a MIDI 2.0 Clip File (<tspan class="mono">.midi2</tspan>)</text>
+
+<!-- Section strip -->
+<rect x="28" y="64" width="90" height="72" rx="6" fill="var(--neut-bg)" stroke="var(--neut-bd)" stroke-width="1.5"/>
+<text x="73" y="96" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">SMF2CLIP</text>
+<text x="73" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">8-byte magic</text>
+
+<rect x="124" y="64" width="114" height="72" rx="6" fill="var(--purple-bg)" stroke="var(--purple-bd)" stroke-width="1.5"/>
+<text x="181" y="94" font-size="12.5" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">profiles</text>
+<text x="181" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">MIDI-CI profiles</text>
+
+<rect x="244" y="64" width="160" height="72" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="324" y="92" font-size="12.5" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">before</text>
+<text x="324" y="110" font-size="11" fill="var(--muted)" text-anchor="middle">pre-clip setup: tempo,</text>
+<text x="324" y="124" font-size="11" fill="var(--muted)" text-anchor="middle">time sig, initial CC/bank</text>
+
+<!-- StartOfClip divider -->
+<rect x="410" y="54" width="18" height="92" rx="4" fill="var(--green-bd)"/>
+<text x="419" y="164" font-size="11.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">StartOfClip</text>
+
+<rect x="434" y="64" width="320" height="72" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="594" y="92" font-size="13" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">after <tspan font-weight="400" font-size="11.5">(the music · clip.add_after())</tspan></text>
+<text x="594" y="112" font-size="11.5" fill="var(--muted)" text-anchor="middle">notes, CC, SysEx, text, tempo &amp; time-sig changes</text>
+<text x="594" y="127" font-size="11" fill="var(--muted)" text-anchor="middle">16 groups × 16 channels · single timeline</text>
+
+<!-- EndOfClip divider -->
+<rect x="760" y="54" width="18" height="92" rx="4" fill="var(--green-bd)"/>
+<text x="769" y="164" font-size="11.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">EndOfClip</text>
+
+<rect x="784" y="64" width="148" height="72" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="858" y="92" font-size="12.5" font-weight="700" fill="var(--red-tx)" text-anchor="middle" class="mono">after_end</text>
+<text x="858" y="110" font-size="11" fill="var(--muted)" text-anchor="middle">faulty trailing events</text>
+<text x="858" y="124" font-size="10.5" fill="var(--muted)" text-anchor="middle">(take_in / leave_out)</text>
+
+<!-- Grid snapping callout -->
+<rect x="28" y="186" width="904" height="114" rx="8" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="46" y="210" font-size="13.5" font-weight="700" fill="var(--text)">Grid rules enforced by <tspan class="mono">Clip::write()</tspan> — and fixed automatically by <tspan class="mono">Clip::settle_places()</tspan></text>
+
+<!-- Mini tick axis (linear scale: 8 px per tick) -->
+<line x1="60" y1="264" x2="500" y2="264" stroke="var(--line)" stroke-width="2"/>
+<line x1="110" y1="254" x2="110" y2="274" stroke="var(--green-bd)" stroke-width="2"/>
+<text x="110" y="290" font-size="11" fill="var(--muted)" text-anchor="middle" class="mono">460</text>
+<line x1="270" y1="252" x2="270" y2="276" stroke="var(--green-bd)" stroke-width="2.5"/>
+<text x="270" y="290" font-size="11.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">480 (clock)</text>
+<line x1="430" y1="254" x2="430" y2="274" stroke="var(--green-bd)" stroke-width="2"/>
+<text x="430" y="290" font-size="11" fill="var(--muted)" text-anchor="middle" class="mono">500</text>
+
+<!-- Off-grid pin at 490 (x=350, halfway between 480 and 500) snapping to 480 -->
+<circle cx="350" cy="264" r="6" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="2"/>
+<text x="364" y="290" font-size="11" font-weight="700" fill="var(--amber-tx)" text-anchor="middle" class="mono">tempo @ 490</text>
+<path d="M 345 256 Q 310 228 278 250" fill="none" stroke="var(--amber-bd)" stroke-width="1.8" marker-end="url(#a-amber)"/>
+<text x="310" y="232" font-size="11" font-weight="700" fill="var(--amber-tx)" text-anchor="middle" class="mono">settle_places()</text>
+
+<!-- Text rules right side -->
+<text x="564" y="240" font-size="12.5" fill="var(--text)">• <tspan font-weight="700">Tempo:</tspan> on a MIDI clock (1/24 quarter note).</text>
+<text x="564" y="262" font-size="12.5" fill="var(--text)">• <tspan font-weight="700">Time signature:</tspan> on a bar boundary.</text>
+<text x="564" y="284" font-size="12.5" fill="var(--text)">• <tspan font-weight="700">Add API:</tspan> <tspan class="mono">add_before()</tspan> / <tspan class="mono">add_after()</tspan>.</text>
+</svg>

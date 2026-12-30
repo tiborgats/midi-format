@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img">
+<title>Live MIDI 1.0 and 2.0 streaming pipeline and ToMidi2 parameter buffering</title>
+<desc>Top: End-to-end live pipeline with zero allocation on the hot path. MIDI 1.0 bytes enter ByteStream and flow directly to ToMidi2, which emits MIDI 2.0 Packets; optional SysExBuffer (alloc) branches off ByteStream when whole-message reassembly is needed. Reverse path frames incoming u32 words via PacketStream, translates via ToMidi1, and encodes bytes via ByteWriter. Sounding (no-alloc) and ChannelState (alloc) tap messages on the side. Bottom: Timeline showing why ToMidi2::flush() must be called after CC 6 (Data Entry MSB) if no CC 38 (LSB) arrives.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --neut-bg: #f3f4f6; --neut-bd: #9ca3af;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --purple-bg: #ede9fe; --purple-bd: #7c3aed; --purple-tx: #4c1d95;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --neut-bg: #161b22; --neut-bd: #484f58;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --purple-bg: #231938; --purple-bd: #a371f7; --purple-tx: #d2a8ff;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="410" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Live MIDI 1.0 ↔ 2.0 streaming pipeline (real-time safe)</text>
+
+<!-- Row 1: MIDI 1.0 -> MIDI 2.0 -->
+<text x="28" y="64" font-size="12" font-weight="700" fill="var(--blue-tx)">MIDI 1.0 → 2.0</text>
+
+<rect x="28" y="72" width="110" height="52" rx="6" fill="var(--neut-bg)" stroke="var(--neut-bd)"/>
+<text x="83" y="96" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">&amp;[u8]</text>
+<text x="83" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">wire bytes</text>
+
+<rect x="172" y="72" width="160" height="52" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="252" y="96" font-size="13" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">ByteStream</text>
+<text x="252" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">running status + real-time</text>
+
+<rect x="380" y="72" width="160" height="52" rx="6" fill="var(--purple-bg)" stroke="var(--purple-bd)"/>
+<text x="460" y="96" font-size="13" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">ToMidi2</text>
+<text x="460" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">joins Bank / RPN / NRPN</text>
+
+<rect x="588" y="72" width="164" height="52" rx="6" fill="var(--neut-bg)" stroke="var(--neut-bd)"/>
+<text x="670" y="96" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">Packet::words()</text>
+<text x="670" y="114" font-size="11" fill="var(--muted)" text-anchor="middle">1–4 u32 words to device</text>
+
+<rect x="780" y="72" width="152" height="52" rx="6" fill="var(--card-bg)" stroke="var(--border)" stroke-dasharray="4 3"/>
+<text x="856" y="95" font-size="12.5" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">SysExBuffer</text>
+<text x="856" y="113" font-size="10.5" fill="var(--muted)" text-anchor="middle">optional reassembly (alloc)</text>
+
+<line x1="138" y1="98" x2="168" y2="98" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="332" y1="98" x2="376" y2="98" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="540" y1="98" x2="584" y2="98" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M 252 72 L 252 54 L 856 54 L 856 68" fill="none" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="560" y="49" font-size="10.5" fill="var(--muted)" text-anchor="middle">optional side tap for whole SysEx</text>
+
+<!-- Row 2: MIDI 2.0 -> MIDI 1.0 + side taps -->
+<text x="28" y="158" font-size="12" font-weight="700" fill="var(--purple-tx)">MIDI 2.0 → 1.0</text>
+
+<rect x="28" y="166" width="110" height="52" rx="6" fill="var(--neut-bg)" stroke="var(--neut-bd)"/>
+<text x="83" y="190" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">&amp;[u32]</text>
+<text x="83" y="208" font-size="11" fill="var(--muted)" text-anchor="middle">UMP words</text>
+
+<rect x="172" y="166" width="160" height="52" rx="6" fill="var(--purple-bg)" stroke="var(--purple-bd)"/>
+<text x="252" y="190" font-size="13" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">PacketStream</text>
+<text x="252" y="208" font-size="11" fill="var(--muted)" text-anchor="middle">frames 1–4 word packets</text>
+
+<rect x="368" y="166" width="144" height="52" rx="6" fill="var(--purple-bg)" stroke="var(--purple-bd)"/>
+<text x="440" y="190" font-size="13" font-weight="700" fill="var(--purple-tx)" text-anchor="middle" class="mono">ToMidi1</text>
+<text x="440" y="208" font-size="11" fill="var(--muted)" text-anchor="middle">down-scales M2-115</text>
+
+<rect x="548" y="166" width="160" height="52" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="628" y="190" font-size="13" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">ByteWriter</text>
+<text x="628" y="208" font-size="11" fill="var(--muted)" text-anchor="middle">optional running status</text>
+
+<!-- Side tap box -->
+<rect x="744" y="156" width="188" height="68" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="838" y="180" font-size="12.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle">Side monitors</text>
+<text x="838" y="198" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">Sounding <tspan font-family="system-ui" fill="var(--muted)">(stuck notes)</tspan></text>
+<text x="838" y="214" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">ChannelState <tspan font-family="system-ui" fill="var(--muted)">(CC/RPN, alloc)</tspan></text>
+
+<line x1="138" y1="192" x2="168" y2="192" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="332" y1="192" x2="364" y2="192" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="512" y1="192" x2="544" y2="192" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+
+<!-- Divider + RPN/NRPN flush explanation -->
+<line x1="28" y1="244" x2="932" y2="244" stroke="var(--border)"/>
+<rect x="28" y="258" width="904" height="134" rx="8" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="46" y="282" font-size="13.5" font-weight="700" fill="var(--text)">Why <tspan class="mono">ToMidi2</tspan> holds CC 6 (Data Entry MSB) — and when to call <tspan class="mono">flush()</tspan></text>
+
+<!-- Sequence boxes -->
+<rect x="46" y="298" width="150" height="44" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="121" y="317" font-size="11.5" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">CC 101 + CC 100</text>
+<text x="121" y="333" font-size="10.5" fill="var(--muted)" text-anchor="middle">select RPN → <tspan class="mono">Kept</tspan></text>
+
+<rect x="224" y="298" width="164" height="44" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="306" y="317" font-size="11.5" font-weight="700" fill="var(--amber-tx)" text-anchor="middle" class="mono">CC 6 (Data MSB)</text>
+<text x="306" y="333" font-size="10.5" fill="var(--muted)" text-anchor="middle">waits for LSB → <tspan class="mono">Kept</tspan></text>
+
+<rect x="438" y="290" width="218" height="36" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="547" y="312" font-size="11" font-weight="600" fill="var(--green-tx)" text-anchor="middle">CC 38 arrives → <tspan class="mono">Packet</tspan> (14-bit)</text>
+
+<rect x="438" y="334" width="218" height="36" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="547" y="356" font-size="11" font-weight="600" fill="var(--amber-tx)" text-anchor="middle">No CC 38 → <tspan class="mono">flush()</tspan> → <tspan class="mono">Held</tspan></text>
+
+<rect x="686" y="290" width="228" height="80" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+<text x="698" y="312" font-size="11.5" font-weight="700" fill="var(--text)">When CC 6 flushes:</text>
+<text x="698" y="330" font-size="10.5" fill="var(--muted)">• Auto: other msg, Note/Bend, SysEx, Reset</text>
+<text x="698" y="346" font-size="10.5" fill="var(--muted)">• Manual: <tspan class="mono">flush()</tspan> after a few ms</text>
+<text x="698" y="362" font-size="10.5" fill="var(--text)">Send <tspan class="mono">Packet</tspan>/<tspan class="mono">Held</tspan>/<tspan class="mono">Stepped</tspan> in order.</text>
+
+<line x1="196" y1="320" x2="220" y2="320" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 388 314 L 412 314 L 412 308 L 434 308" fill="none" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 388 326 L 412 326 L 412 352 L 434 352" fill="none" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

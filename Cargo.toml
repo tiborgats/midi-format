@@ -1,0 +1,54 @@
+[workspace]
+members = ["check"]
+
+[package]
+name = "midi-format"
+version = "0.9.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Reads and writes all MIDI messages and files, 1.0 and 2.0. Checked against panics; never loses data silently."
+license = "MIT OR Apache-2.0 OR 0BSD"
+readme = "README.md"
+repository = "https://github.com/tiborgats/midi-format"
+keywords = ["midi", "smf", "midi2", "music", "audio"]
+categories = ["multimedia::audio", "encoding", "parser-implementations", "no-std", "no-std::no-alloc"]
+# The package has the source, the examples, the documentation, and every file that README.md links to.
+# `src/` names the files of `tests/unit/`. Benchmark harnesses (`docs/research/*-bench/`) stay out.
+include = [
+    "/src/**/*.rs",
+    "/tests/unit/*.rs",
+    "/examples/*.rs",
+    "/examples/README.md",
+    "/docs/*.md",
+    "/docs/images/*.svg",
+    "/docs/research/*.md",
+    "/docs/research/standard/*.md",
+    "/README.md",
+    "/LICENSE-*",
+]
+
+[features]
+default = ["alloc"]
+# All that keeps lists: files, clips, music, texts, and whole System Exclusive messages. Without it no allocator is needed.
+alloc = []
+
+[dependencies]
+
+# `examples/sounds.rs` needs no allocator from the crate.
+[[example]]
+name = "repair"
+required-features = ["alloc"]
+
+[[example]]
+name = "show"
+required-features = ["alloc"]
+
+[profile.release]
+overflow-checks = true
+
+[profile.dev]
+overflow-checks = true
+
+# Reads some hundred megabytes of compiled code.
+[profile.dev.package.check]
+opt-level = 2

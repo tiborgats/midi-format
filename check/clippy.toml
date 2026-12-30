@@ -1,0 +1,1 @@
+# The tools may take memory and panic: the rules of ../clippy.toml are for the crate, not for them.

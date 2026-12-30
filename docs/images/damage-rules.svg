@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img">
+<title>How midi-format classifies faults, habits, and track certainty</title>
+<desc>Decision tree showing the five outcomes when reading a MIDI file: harmless fact (Exact, not in faults()), harmless breach (Repaired, event-only), accepted Habit (Repaired, expected=true, track stays certain except ticks after DeltaTimeTooLarge), unaccepted Habit or unreadable byte (damage=true, whole track Uncertain except LooseBytes, unreadable tail Lost), and truncated file (prefix Exact, missing tail Lost). Also notes that header damage, or Track 0 damage in Format 0/1 with quarter-note division, sets timing_certain = false.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --red-bg: #fee2e2; --red-bd: #dc2626; --red-tx: #7f1d1d;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --red-bg: #331619; --red-bd: #f85149; --red-tx: #ffdcd7;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="360" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Fault classification, <tspan class="mono">Habit</tspan> acceptance, and damage blast radius</text>
+
+<!-- Root -->
+<rect x="28" y="138" width="134" height="58" rx="8" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5"/>
+<text x="95" y="162" font-size="13.5" font-weight="700" fill="var(--text)" text-anchor="middle">Issue noticed</text>
+<text x="95" y="180" font-size="11.5" fill="var(--muted)" text-anchor="middle">while reading</text>
+
+<!-- Five branches -->
+<!-- 1. Harmless fact -->
+<rect x="214" y="56" width="218" height="44" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="228" y="75" font-size="12" font-weight="700" fill="var(--green-tx)">Harmless fact</text>
+<text x="228" y="91" font-size="11" fill="var(--muted)">e.g. no tempo, unknown chunk</text>
+
+<rect x="466" y="56" width="466" height="44" rx="6" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="480" y="75" font-size="12" fill="var(--text)"><tspan class="mono" font-weight="700" fill="var(--green-tx)">Exact</tspan> · <tspan class="mono">damage: false</tspan> · in <tspan class="mono">findings()</tspan> &amp; <tspan class="mono">unexpected()</tspan> (not <tspan class="mono">faults()</tspan>)</text>
+<text x="480" y="91" font-size="11" fill="var(--muted)">Track stays Exact; write() accepts it.</text>
+
+<!-- 2. Harmless breach -->
+<rect x="214" y="110" width="218" height="44" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="228" y="129" font-size="12" font-weight="700" fill="var(--blue-tx)">Unambiguous rule breach</text>
+<text x="228" y="145" font-size="11" fill="var(--muted)">e.g. padded VLQ, extra track</text>
+
+<rect x="466" y="110" width="466" height="44" rx="6" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="480" y="129" font-size="12" fill="var(--text)"><tspan class="mono" font-weight="700" fill="var(--blue-tx)">Repaired</tspan> · <tspan class="mono">damage: false</tspan> · in <tspan class="mono">faults()</tspan> &amp; <tspan class="mono">unexpected()</tspan></text>
+<text x="480" y="145" font-size="11" fill="var(--muted)">Only this event is marked Repaired; rest of track stays Exact.</text>
+
+<!-- 3. Accepted Habit -->
+<rect x="214" y="164" width="218" height="44" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="228" y="183" font-size="12" font-weight="700" fill="var(--blue-tx)">Accepted <tspan class="mono">Habit</tspan></text>
+<text x="228" y="199" font-size="11" fill="var(--muted)">listed in <tspan class="mono">ReadOptions::accept</tspan></text>
+
+<rect x="466" y="164" width="466" height="44" rx="6" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="480" y="183" font-size="12" fill="var(--text)"><tspan class="mono" font-weight="700" fill="var(--blue-tx)">Repaired</tspan> · <tspan class="mono">expected: true</tspan> · in <tspan class="mono">faults()</tspan>, excluded from <tspan class="mono">unexpected()</tspan></text>
+<text x="480" y="199" font-size="11" fill="var(--muted)">Track stays certain (ticks after DeltaTimeTooLarge stay uncertain; bad bytes stay Damaged).</text>
+
+<!-- 4. Damage / unaccepted Habit -->
+<rect x="214" y="218" width="218" height="44" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)"/>
+<text x="228" y="237" font-size="12" font-weight="700" fill="var(--red-tx)">Damage / unaccepted Habit</text>
+<text x="228" y="253" font-size="11" fill="var(--muted)">bad byte, wrong length, missing EOT</text>
+
+<rect x="466" y="218" width="466" height="44" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="480" y="237" font-size="12" fill="var(--text)"><tspan class="mono" font-weight="700" fill="var(--red-tx)">Uncertain / Lost</tspan> · <tspan class="mono">damage: true</tspan> → <tspan font-weight="700">whole track Uncertain</tspan></text>
+<text x="480" y="253" font-size="11" fill="var(--amber-tx)">Unreadable tail is Lost; write() refuses until settled (LooseBytes spares tracks).</text>
+
+<!-- 5. Cut at EOF -->
+<rect x="214" y="272" width="218" height="44" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="228" y="291" font-size="12" font-weight="700" fill="var(--amber-tx)">File truncated at EOF</text>
+<text x="228" y="307" font-size="11" fill="var(--muted)">valid prefix cut off abruptly</text>
+
+<rect x="466" y="272" width="466" height="44" rx="6" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="480" y="291" font-size="12" fill="var(--text)">Events before cut stay <tspan class="mono" font-weight="700" fill="var(--green-tx)">Exact</tspan> · missing tail marked <tspan class="mono" font-weight="700" fill="var(--red-tx)">Lost</tspan></text>
+<text x="480" y="307" font-size="11" fill="var(--muted)">Exception to whole-track doubt: truncation cannot corrupt earlier bytes.</text>
+
+<!-- Connectors -->
+<path d="M 162 167 L 188 167 L 188 78 L 210 78" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 188 132 L 210 132" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 188 186 L 210 186" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 188 240 L 210 240" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M 188 167 L 188 294 L 210 294" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+
+<line x1="432" y1="78" x2="462" y2="78" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="432" y1="132" x2="462" y2="132" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="432" y1="186" x2="462" y2="186" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="432" y1="240" x2="462" y2="240" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="432" y1="294" x2="462" y2="294" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Footer blast radius note -->
+<text x="28" y="342" font-size="11.5" font-weight="600" fill="var(--amber-tx)">Header damage, or Track 0 damage (Format 0/1, quarter division): <tspan font-weight="400" fill="var(--muted)">sets <tspan class="mono">timing_certain = false</tspan>, marking <tspan class="mono">TempoMap</tspan> and <tspan class="mono">BarMap</tspan> uncertain.</tspan></text>
+</svg>

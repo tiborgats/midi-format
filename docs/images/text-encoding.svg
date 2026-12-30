@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" role="img">
+<title>Text and lyric encoding resolution cascade in midi-format</title>
+<desc>Top: 4-step cascade used to decode raw SMF text bytes: 1. Declared encoding ({@LATIN}, {@JP}, or UTF-8/UTF-16 BOM); 2. Plain ASCII; 3. Valid UTF-8; 4. File-wide statistical guess across Shift-JIS and Windows-1250/1251/1252/1253 with caller prefer tie-breaker. Bottom: How What::Text(Lyric, bytes) and What::NewLyric(String) converge when writing.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --purple-bg: #ede9fe; --purple-bd: #7c3aed; --purple-tx: #4c1d95;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --purple-bg: #231938; --purple-bd: #a371f7; --purple-tx: #d2a8ff;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="330" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">How text &amp; lyric encodings are resolved</text>
+
+<!-- Step 1 -->
+<rect x="28" y="58" width="206" height="92" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="42" y="80" font-size="12.5" font-weight="700" fill="var(--green-tx)">1. Declared by file</text>
+<text x="42" y="100" font-size="11.5" fill="var(--text)">RP-026 <tspan class="mono">{@LATIN}</tspan> / <tspan class="mono">{@JP}</tspan></text>
+<text x="42" y="117" font-size="11.5" fill="var(--text)">or UTF-8 / UTF-16 BOM</text>
+<text x="42" y="138" font-size="11" font-weight="600" fill="var(--green-tx)" class="mono">→ Known::Declared</text>
+
+<!-- Step 2 -->
+<rect x="262" y="58" width="186" height="92" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="276" y="80" font-size="12.5" font-weight="700" fill="var(--green-tx)">2. Plain ASCII</text>
+<text x="276" y="100" font-size="11.5" fill="var(--text)">All bytes &lt; 0x80</text>
+<text x="276" y="117" font-size="11.5" fill="var(--muted)">(same in all encodings)</text>
+<text x="276" y="138" font-size="11" font-weight="600" fill="var(--green-tx)" class="mono">→ Known::Ascii</text>
+
+<!-- Step 3 -->
+<rect x="476" y="58" width="188" height="92" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="490" y="80" font-size="12.5" font-weight="700" fill="var(--blue-tx)">3. Valid UTF-8</text>
+<text x="490" y="100" font-size="11.5" fill="var(--text)">Passes strict UTF-8</text>
+<text x="490" y="117" font-size="11.5" fill="var(--muted)">(rare by accident)</text>
+<text x="490" y="138" font-size="11" font-weight="600" fill="var(--blue-tx)" class="mono">→ Known::Utf8</text>
+
+<!-- Step 4 -->
+<rect x="692" y="58" width="240" height="92" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.5"/>
+<text x="706" y="80" font-size="12.5" font-weight="700" fill="var(--amber-tx)">4. File-wide guess</text>
+<text x="706" y="100" font-size="11.5" fill="var(--text)">Shift-JIS vs Win-1250/51/52/53</text>
+<text x="706" y="117" font-size="11.5" fill="var(--muted)"><tspan class="mono">prefer</tspan> breaks Win-125x ties</text>
+<text x="706" y="138" font-size="10.5" font-weight="600" fill="var(--amber-tx)" class="mono">→ ByStandard / Guessed</text>
+
+<line x1="234" y1="104" x2="258" y2="104" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="448" y1="104" x2="472" y2="104" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="664" y1="104" x2="688" y2="104" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+
+<!-- Bottom: What::Text vs What::NewLyric -->
+<rect x="28" y="176" width="904" height="134" rx="8" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="46" y="200" font-size="13.5" font-weight="700" fill="var(--text)">Reading vs writing lyrics: <tspan class="mono">What::Text(Lyric, bytes)</tspan> and <tspan class="mono">What::NewLyric(String)</tspan></text>
+
+<rect x="46" y="212" width="446" height="38" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="58" y="235" font-size="11.5" fill="var(--blue-tx)"><tspan class="mono" font-weight="700">What::Text(Lyric, Vec&lt;u8&gt;)</tspan> <tspan fill="var(--muted)">— from read(), raw bytes untouched</tspan></text>
+
+<rect x="46" y="258" width="446" height="38" rx="6" fill="var(--purple-bg)" stroke="var(--purple-bd)"/>
+<text x="58" y="281" font-size="11.5" fill="var(--purple-tx)"><tspan class="mono" font-weight="700">What::NewLyric(String)</tspan> <tspan fill="var(--muted)">— Adding::lyric, confirm_encoding, to_smf</tspan></text>
+
+<rect x="564" y="224" width="350" height="60" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="578" y="247" font-size="11.5" font-weight="700" fill="var(--green-tx)" class="mono">Smf::write() / Music::lyrics()</text>
+<text x="578" y="266" font-size="11" fill="var(--muted)">Both paths accepted; encodes or decodes all lyrics</text>
+
+<path d="M 492 231 L 528 231 L 528 246 L 560 246" fill="none" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 492 277 L 528 277 L 528 262 L 560 262" fill="none" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

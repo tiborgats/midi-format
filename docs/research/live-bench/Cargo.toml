@@ -1,0 +1,17 @@
+[package]
+name = "live-bench"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+midi-format = { path = "../../.." }
+midly = "=0.5.3"
+midi-convert = "=0.2.0"
+midi-stream-parser = "=0.2.0"
+midi-types = "=0.1.7"
+wmidi = "=4.0.11"
+manguebyte-midi = "=0.2.0"
+zmidi-ump = "=0.1.0-alpha.1"
+midi2 = { version = "=0.11.1", features = ["channel-voice1", "sysex7", "system-common", "utility", "flex-data", "ump-stream", "sysex8"] }
+[profile.release]
+overflow-checks = true
+[workspace]

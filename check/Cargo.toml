@@ -1,0 +1,10 @@
+[package]
+name = "check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+default-run = "check"
+description = "Tools that check midi-format. Not part of the published crate."
+
+[dependencies]
+midi-format = { path = ".." }

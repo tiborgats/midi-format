@@ -1,0 +1,98 @@
+# The letters with accents that `compose` knows, written by hand for this crate.
+#
+# A line for each mark: its number, its class, then pairs of a letter without and with the mark. Of two marks on one letter
+# the one of the lower class stands first; those of one class keep their order. `single`: another number for the same letter.
+# `apart`: a mark, then what it stands for; nothing is joined to it. `class`: a class, then marks without a letter.
+# Not in it: Greek with the old accents, Hebrew, Arabic, the scripts of India. Korean is computed in `normal.rs`.
+#
+# `check/src/bin/tables.rs` makes `src/text/tables/normal.rs` of it.
+
+single \u{212B}Å \u{212A}K \u{2126}Ω
+# The question mark, the raised dot and the number sign of Greek
+single \u{37E}; \u{387}· \u{374}ʹ
+# The kanji of Shift-JIS that have a second number
+single \u{F929}朗 \u{F9DC}隆 \u{FA10}塚 \u{FA12}晴 \u{FA15}凞 \u{FA16}猪 \u{FA17}益 \u{FA18}礼 \u{FA19}神 \u{FA1A}祥 \u{FA1B}福
+single \u{FA1C}靖 \u{FA1D}精 \u{FA1E}羽 \u{FA20}蘒 \u{FA22}諸 \u{FA25}逸 \u{FA26}都 \u{FA2A}飯 \u{FA2B}飼 \u{FA2C}館 \u{FA2D}鶴
+
+# Marks that stand for one or two others
+apart 0340 0300
+apart 0341 0301
+apart 0343 0313
+apart 0344 0308 0301
+
+# The other marks from 0300 to 036F, which join no letter here. 034F has class 0.
+class 1 0334-0337
+class 202 0321-0322
+class 220 0316-0319 031C-0320 0329-032C 032F 0332-0333 0339-033C 0347-0349 034D-034E 0353-0356 0359-035A
+class 230 0305 030D-030E 0310 0312-0314 033D-033F 0342 0346 034A-034C 0350-0352 0357 035B 0363-036F
+class 232 0315 031A 0358
+class 233 035C 035F 0362
+class 234 035D-035E 0360-0361
+class 240 0345
+
+# Grave
+0300 230 AÀ EÈ IÌ NǸ OÒ UÙ WẀ YỲ aà eè iì nǹ oò uù wẁ yỳ
+0300 230 ÂẦ ÊỀ ÔỒ ĂẰ ƠỜ ƯỪ ÜǛ ĒḔ ŌṐ âầ êề ôồ ăằ ơờ ưừ üǜ ēḕ ōṑ ЕЀ ИЍ еѐ иѝ
+# Acute
+0301 230 AÁ CĆ EÉ GǴ IÍ KḰ LĹ MḾ NŃ OÓ PṔ RŔ SŚ UÚ WẂ YÝ ZŹ
+0301 230 aá cć eé gǵ ií kḱ lĺ mḿ nń oó pṕ rŕ sś uú wẃ yý zź
+0301 230 ÂẤ ÊẾ ÔỐ ĂẮ ƠỚ ƯỨ ÜǗ ÅǺ ÆǼ ØǾ ÇḈ ÏḮ ÕṌ ŨṸ ĒḖ ŌṒ âấ êế ôố ăắ ơớ ưứ üǘ åǻ æǽ øǿ çḉ ïḯ õṍ ũṹ ēḗ ōṓ
+0301 230 ΑΆ ΕΈ ΗΉ ΙΊ ΟΌ ΥΎ ΩΏ αά εέ ηή ιί οό υύ ωώ ϊΐ ϋΰ ¨΅ ϒϓ ГЃ КЌ гѓ кќ
+# Circumflex
+0302 230 AÂ CĈ EÊ GĜ HĤ IÎ JĴ OÔ SŜ UÛ WŴ YŶ ZẐ ẠẬ ẸỆ ỌỘ aâ cĉ eê gĝ hĥ iî jĵ oô sŝ uû wŵ yŷ zẑ ạậ ẹệ ọộ
+# Tilde
+0303 230 AÃ EẼ IĨ NÑ OÕ UŨ VṼ YỸ ÂẪ ÊỄ ÔỖ ĂẴ ƠỠ ƯỮ aã eẽ iĩ nñ oõ uũ vṽ yỹ âẫ êễ ôỗ ăẵ ơỡ ưữ
+# Macron
+0304 230 AĀ EĒ GḠ IĪ OŌ UŪ YȲ ÆǢ ÄǞ ÖȪ ÜǕ ÕȬ ȦǠ ȮȰ ǪǬ ḶḸ ṚṜ aā eē gḡ iī oō uū yȳ æǣ äǟ öȫ üǖ õȭ ȧǡ ȯȱ ǫǭ ḷḹ ṛṝ
+0304 230 ИӢ УӮ иӣ уӯ
+# Breve
+0306 230 AĂ EĔ GĞ IĬ OŎ UŬ ẠẶ ȨḜ aă eĕ gğ iĭ oŏ uŭ ạặ ȩḝ АӐ ЕӖ ЖӁ ИЙ УЎ аӑ еӗ жӂ ий уў
+# Dot above
+0307 230 AȦ BḂ CĊ DḊ EĖ FḞ GĠ HḢ Iİ MṀ NṄ OȮ PṖ RṘ SṠ TṪ WẆ XẊ YẎ ZŻ ŚṤ ŠṦ ṢṨ
+0307 230 aȧ bḃ cċ dḋ eė fḟ gġ hḣ mṁ nṅ oȯ pṗ rṙ sṡ tṫ wẇ xẋ yẏ zż śṥ šṧ ṣṩ ſẛ
+# Two dots
+0308 230 AÄ EË HḦ IÏ OÖ UÜ WẄ XẌ YŸ ÕṎ ŪṺ aä eë hḧ iï oö tẗ uü wẅ xẍ yÿ õṏ ūṻ ΙΪ ΥΫ ιϊ υϋ ϒϔ
+0308 230 АӒ ЕЁ ЖӜ ЗӞ ИӤ ІЇ ОӦ УӰ ЧӴ ЫӸ ЭӬ ӘӚ ӨӪ аӓ её жӝ зӟ иӥ ії оӧ уӱ чӵ ыӹ эӭ әӛ өӫ
+# Hook above
+0309 230 AẢ EẺ IỈ OỎ UỦ YỶ ÂẨ ÊỂ ÔỔ ĂẲ ƠỞ ƯỬ aả eẻ iỉ oỏ uủ yỷ âẩ êể ôổ ăẳ ơở ưử
+# Ring above
+030A 230 AÅ UŮ aå uů wẘ yẙ
+# Double acute
+030B 230 OŐ UŰ oő uű УӲ уӳ
+# Caron
+030C 230 AǍ CČ DĎ EĚ GǦ HȞ IǏ KǨ LĽ NŇ OǑ RŘ SŠ TŤ UǓ ZŽ ÜǙ ƷǮ aǎ cč dď eě gǧ hȟ iǐ jǰ kǩ lľ nň oǒ rř sš tť uǔ zž üǚ ʒǯ
+# Double grave
+030F 230 AȀ EȄ IȈ OȌ RȐ UȔ aȁ eȅ iȉ oȍ rȑ uȕ ѴѶ ѵѷ
+# Breve upside down
+0311 230 AȂ EȆ IȊ OȎ RȒ UȖ aȃ eȇ iȋ oȏ rȓ uȗ
+# Horn
+031B 216 OƠ UƯ oơ uư
+# Dot below
+0323 220 AẠ BḄ DḌ EẸ HḤ IỊ KḲ LḶ MṂ NṆ OỌ RṚ SṢ TṬ UỤ VṾ WẈ YỴ ZẒ ƠỢ ƯỰ
+0323 220 aạ bḅ dḍ eẹ hḥ iị kḳ lḷ mṃ nṇ oọ rṛ sṣ tṭ uụ vṿ wẉ yỵ zẓ ơợ ưự
+# Two dots below
+0324 220 UṲ uṳ
+# Ring below
+0325 220 AḀ aḁ
+# Comma below
+0326 220 SȘ TȚ sș tț
+# Cedilla
+0327 202 CÇ DḐ EȨ GĢ HḨ KĶ LĻ NŅ RŖ SŞ TŢ cç dḑ eȩ gģ hḩ kķ lļ nņ rŗ sş tţ
+# Ogonek
+0328 202 AĄ EĘ IĮ OǪ UŲ aą eę iį oǫ uų
+# Circumflex below
+032D 220 DḒ EḘ LḼ NṊ TṰ UṶ dḓ eḙ lḽ nṋ tṱ uṷ
+# Breve below
+032E 220 HḪ hḫ
+# Tilde below
+0330 220 EḚ IḬ UṴ eḛ iḭ uṵ
+# Macron below
+0331 220 BḆ DḎ KḴ LḺ NṈ RṞ TṮ ZẔ bḇ dḏ hẖ kḵ lḻ nṉ rṟ tṯ zẕ
+# Long solidus overlay
+0338 1 <≮ =≠ >≯ ←↚ →↛ ↔↮ ⇐⇍ ⇔⇎ ⇒⇏ ∃∄ ∈∉ ∋∌ ∣∤ ∥∦ ∼≁ ≃≄ ≅≇ ≈≉ ≡≢ ≍≭
+0338 1 ≤≰ ≥≱ ≲≴ ≳≵ ≶≸ ≷≹ ≺⊀ ≻⊁ ⊂⊄ ⊃⊅ ⊆⊈ ⊇⊉ ⊢⊬ ⊨⊭ ⊩⊮ ⊫⊯ ≼⋠ ≽⋡ ⊑⋢ ⊒⋣ ⊲⋪ ⊳⋫ ⊴⋬ ⊵⋭
+# Voiced
+3099 8 うゔ かが きぎ くぐ けげ こご さざ しじ すず せぜ そぞ ただ ちぢ つづ てで とど はば ひび ふぶ へべ ほぼ ゝゞ
+3099 8 ウヴ カガ キギ クグ ケゲ コゴ サザ シジ スズ セゼ ソゾ タダ チヂ ツヅ テデ トド ハバ ヒビ フブ ヘベ ホボ ワヷ ヰヸ ヱヹ ヲヺ ヽヾ
+# Half voiced
+309A 8 はぱ ひぴ ふぷ へぺ ほぽ ハパ ヒピ フプ ヘペ ホポ

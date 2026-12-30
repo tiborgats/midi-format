@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img">
+<title>File repair and write lifecycle in midi-format</title>
+<desc>Flowchart showing the ordered steps to turn a read Standard MIDI File into a valid written file: read bytes, inspect report (optionally retry with ReadOptions::with_accept), take_in_after_end or leave_out_after_end, leave_out_damaged or replace, settle, leave_out_unwritable, end_open_notes and confirm_encoding, then edit or write to obtain Written bytes and changes or WriteError::Refused.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --border: #d1d5db; --text: #111827; --muted: #4b5563; --line: #64748b;
+    --blue-bg: #dbeafe; --blue-bd: #2563eb; --blue-tx: #1e3a8a;
+    --green-bg: #dcfce7; --green-bd: #16a34a; --green-tx: #14532d;
+    --amber-bg: #fef3c7; --amber-bd: #d97706; --amber-tx: #78350f;
+    --red-bg: #fee2e2; --red-bd: #dc2626; --red-tx: #7f1d1d;
+    --card-bg: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #9ca3af; --line: #8b949e;
+      --blue-bg: #13233a; --blue-bd: #58a6ff; --blue-tx: #a5d6ff;
+      --green-bg: #122b1d; --green-bd: #3fb950; --green-tx: #aff5b4;
+      --amber-bg: #2e220d; --amber-bd: #d29922; --amber-tx: #f8e3a1;
+      --red-bg: #331619; --red-bd: #f85149; --red-tx: #ffdcd7;
+      --card-bg: #161b22;
+    }
+  }
+  text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--line)"/>
+  </marker>
+  <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1L9 5L0 9z" fill="var(--red-bd)"/>
+  </marker>
+</defs>
+
+<rect width="960" height="360" rx="12" fill="var(--bg)" stroke="var(--border)"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="var(--text)">Read → Repair → Edit / Write lifecycle (recommended call order)</text>
+
+<!-- Top row: read + inspect + optional retry -->
+<rect x="28" y="58" width="164" height="58" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="110" y="82" font-size="13.5" font-weight="700" fill="var(--blue-tx)" text-anchor="middle" class="mono">read(bytes, &amp;opt)</text>
+<text x="110" y="101" font-size="12" fill="var(--muted)" text-anchor="middle">returns Smf + Report</text>
+
+<rect x="232" y="58" width="212" height="58" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.5"/>
+<text x="338" y="82" font-size="13.5" font-weight="700" fill="var(--amber-tx)" text-anchor="middle">Inspect Report</text>
+<text x="338" y="101" font-size="12" fill="var(--muted)" text-anchor="middle">faults(), worst(), unexpected()</text>
+
+<rect x="490" y="58" width="234" height="58" rx="8" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="607" y="81" font-size="12.5" font-weight="600" fill="var(--text)" text-anchor="middle">Known program quirk?</text>
+<text x="607" y="100" font-size="11.5" fill="var(--muted)" text-anchor="middle">re-read with <tspan class="mono">with_accept(Habits)</tspan></text>
+
+<line x1="192" y1="87" x2="228" y2="87" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="444" y1="87" x2="486" y2="87" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
+
+<!-- Middle container: Repair pipeline -->
+<rect x="28" y="140" width="904" height="122" rx="10" fill="var(--card-bg)" stroke="var(--border)"/>
+<text x="44" y="162" font-size="12.5" font-weight="700" fill="var(--text)">Ordered repair steps (needed before edits or write() on damaged/uncertain files)</text>
+
+<!-- Step 1 -->
+<rect x="44" y="176" width="154" height="72" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="121" y="196" font-size="11.5" font-weight="700" fill="var(--amber-tx)" text-anchor="middle">1. After End of Track</text>
+<text x="121" y="214" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">take_in_after_end()</text>
+<text x="121" y="232" font-size="11" fill="var(--muted)" text-anchor="middle">or <tspan class="mono">leave_out_after_end</tspan></text>
+
+<!-- Step 2 -->
+<rect x="220" y="176" width="154" height="72" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+<text x="297" y="196" font-size="11.5" font-weight="700" fill="var(--amber-tx)" text-anchor="middle">2. Damaged events</text>
+<text x="297" y="214" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">leave_out_damaged()</text>
+<text x="297" y="232" font-size="11" fill="var(--muted)" text-anchor="middle">or <tspan class="mono">replace(place, ..)</tspan></text>
+
+<!-- Step 3 -->
+<rect x="396" y="176" width="132" height="72" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+<text x="462" y="196" font-size="11.5" font-weight="700" fill="var(--blue-tx)" text-anchor="middle">3. Accept doubt</text>
+<text x="462" y="216" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle" class="mono">settle()</text>
+<text x="462" y="234" font-size="10.5" fill="var(--muted)" text-anchor="middle">unlocks edits</text>
+
+<!-- Step 4 -->
+<rect x="550" y="176" width="164" height="72" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="632" y="196" font-size="11.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle">4. Unwritable events</text>
+<text x="632" y="214" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">leave_out_unwritable()</text>
+<text x="632" y="232" font-size="10.5" fill="var(--muted)" text-anchor="middle">misplaced / too long</text>
+
+<!-- Step 5 -->
+<rect x="736" y="176" width="180" height="72" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)"/>
+<text x="826" y="196" font-size="11.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle">5. Open notes &amp; lyrics</text>
+<text x="826" y="214" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">end_open_notes(..)</text>
+<text x="826" y="232" font-size="11" fill="var(--text)" text-anchor="middle" class="mono">confirm_encoding(..)</text>
+
+<line x1="338" y1="116" x2="338" y2="136" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="198" y1="212" x2="216" y2="212" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="374" y1="212" x2="392" y2="212" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="528" y1="212" x2="546" y2="212" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="714" y1="212" x2="732" y2="212" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+
+<!-- Bottom row: Edit / Write -> Written or Refused -->
+<rect x="44" y="286" width="206" height="54" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+<text x="147" y="309" font-size="13" font-weight="700" fill="var(--blue-tx)" text-anchor="middle">Edit / Build (optional)</text>
+<text x="147" y="327" font-size="11.5" fill="var(--muted)" text-anchor="middle">passage, append, transpose, add</text>
+
+<rect x="292" y="286" width="174" height="54" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="379" y="310" font-size="13.5" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">smf.write(&amp;opt)</text>
+<text x="379" y="328" font-size="11.5" fill="var(--muted)" text-anchor="middle">writes standard MIDI by default</text>
+
+<rect x="514" y="286" width="194" height="54" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.5"/>
+<text x="611" y="309" font-size="13" font-weight="700" fill="var(--green-tx)" text-anchor="middle" class="mono">Ok(Written)</text>
+<text x="611" y="327" font-size="11.5" fill="var(--muted)" text-anchor="middle">valid bytes + Vec&lt;Change&gt;</text>
+
+<rect x="738" y="286" width="194" height="54" rx="8" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.5"/>
+<text x="835" y="309" font-size="13" font-weight="700" fill="var(--red-tx)" text-anchor="middle" class="mono">Err(Refused)</text>
+<text x="835" y="327" font-size="11.5" fill="var(--muted)" text-anchor="middle">sorted Vec&lt;Refusal&gt; to fix</text>
+
+<path d="M 826 248 L 826 272 L 147 272 L 147 282" fill="none" stroke="var(--line)" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="250" y1="313" x2="288" y2="313" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="466" y1="313" x2="510" y2="313" stroke="var(--line)" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M 466 325 L 490 325 L 490 348 L 835 348 L 835 344" fill="none" stroke="var(--red-bd)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a-red)"/>
+</svg>

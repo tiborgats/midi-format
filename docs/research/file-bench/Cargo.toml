@@ -1,0 +1,18 @@
+# Compares how fast crates read MIDI files, and how much memory they take: `cargo run --release -- folder`. The results are in ../reading-speed.md.
+[package]
+name = "file-bench"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+midi-format = { path = "../../.." }
+midly = { version = "=0.5.3", default-features = false, features = ["std", "alloc"] }
+midi_file = "=0.2.0"
+oxideav-midi = "=0.0.6"
+sim-lib-midi-smf = "=0.4.0"
+
+[profile.release]
+overflow-checks = true
+
+[workspace]
