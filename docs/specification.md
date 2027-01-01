@@ -888,9 +888,9 @@ pub struct PacketStream { .. }         // cuts 32-bit words into packets: read(&
 - There is no clock and no thread. If the system gives a time with the bytes, the caller keeps it.
 - Bluetooth packets have a frame of their own with time stamps (RP-052). The program that holds the connection has to remove it.
 
-**Delay.** The crate adds no waiting: a message takes the time that its bytes need on the way. The measure is the fastest connection: a MIDI 2.0 note (8 bytes) takes 1.05 µs on high-speed USB; a MIDI 1.0 note takes 960 µs on a DIN cable. The crate's own share is 2 to 16 ns for a note ([delay.md](research/delay.md)).
+**Delay.** The crate adds no waiting: a message takes the time that its bytes need on the way. The measure is the fastest connection: a MIDI 2.0 note (8 bytes) takes 1.05 µs on high-speed USB; a MIDI 1.0 note takes 960 µs on a DIN cable. The crate's own share is 1 to 5 ns for a note ([delay.md](research/delay.md)).
 
-`check/src/bin/speed.rs` measures the reader. No test holds these times, because a busy machine moves them by a quarter. `docs/research/live-bench` compares other crates.
+`check/src/bin/speed.rs` measures the reader. No test holds these times, because they more than double on a busy machine. `docs/research/live-bench` compares other crates.
 
 **Tests**
 

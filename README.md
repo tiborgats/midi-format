@@ -18,7 +18,7 @@ You give it bytes, and it gives you tracks, notes with times in seconds, tempo, 
 - **Checked against crashes.** A binary checker in this repository (`check/`) inspects compiled machine code (`panic=abort`, x86-64/i686/ARM64, Rust 1.101): the optimised build (`opt-level=3`) for panics or aborts, and the unoptimised build for recursion and stack depth (direct calls and local tables; indirect calls through user closures/trait objects cannot be followed), backed by clippy lints, source checks, and allocation-failure tests. Running out of memory returns an error (`OutOfMemory`) instead of aborting.
 - **Saving loses nothing behind your back.** Unknown chunks and sequencer data are preserved. Whenever writing or editing has to alter anything you did not explicitly ask for, it returns a list of those changes.
 - **It gives you music, not just raw events:** paired notes with start and duration, seconds, bars and beats, and decoded lyrics (including legacy encodings). You can cut, append, transpose, and build files.
-- **Zero-delay live MIDI.** Every message is emitted in the call that delivers its final byte or word; decoding or encoding a note takes 2–16 nanoseconds on a desktop CPU.
+- **Zero-delay live MIDI.** Every message is emitted in the call that delivers its final byte or word; decoding or encoding a note takes 1–5 nanoseconds on a desktop CPU.
 - **Easy to integrate:** zero dependencies, `#![forbid(unsafe_code)]`, `#![no_std]` (works without a heap allocator for live MIDI via `default-features = false`; file handling uses the default-on `alloc` feature), MSRV Rust 1.88.
 
 ## Quickstart
@@ -135,19 +135,19 @@ We ran 19 MIDI crates on the same one million files: valid ones in which we had 
 
 ### Live messages
 
-How long the crate itself needs for one note, in nanoseconds. "Receive" is from the raw bytes to channel, key and velocity, "send" is the opposite. Measured on an AMD Ryzen 9 5950X (desktop processor), Rust 1.100.1, release build with overflow checks, with all crates run in turn within each run on a busy machine (load average ~100 on 32 threads; re-measure on an idle host for exact nanosecond precision). The ranges cover several runs. Another processor gives other numbers, so compare the columns; differences of less than a quarter are within noise, so both have the ✅ there.
+How long the crate itself needs for one note, in nanoseconds. "Receive" is from the raw bytes to channel, key and velocity, "send" is the opposite. Measured on an AMD Ryzen 9 5950X (desktop processor), Rust 1.101.0, release build with overflow checks, on an otherwise idle computer, with all crates run in turn within each run. The ranges cover four runs. Another processor gives other numbers, so compare the columns.
 
 | MIDI 1.0 | midi-format 0.9.0 | midly 0.5.3 | midi-convert 0.2.0 | midi-stream-parser 0.2.0 | manguebyte-midi 0.2.0 |
 |---|---:|---:|---:|---:|---:|
-| Receive a note | ✅ **5–6 ns** | 21–25 ns | 17–20 ns | ✅ **6–7 ns** ¹ | 21–24 ns |
-| Send a note | ✅ **2–3 ns** | 11–17 ns | 9–10 ns | ❌ cannot send | 8–9 ns |
+| Receive a note | 2.9 ns | 11.4–11.7 ns | 12.0–12.3 ns | ✅ **2.6 ns** ¹ | 11.4–11.9 ns |
+| Send a note | ✅ **1.2 ns** | 9.3–9.8 ns | 6.1–6.3 ns | ❌ cannot send | 6.0–6.2 ns |
 | Receive time code, song position, song select, tune request | ✅ passed on at once | ❌ held back until the next message arrives | ✅ passed on at once | ✅ passed on at once | ✅ passed on at once |
 | System Exclusive messages (settings and sounds of a device) | ✅ any length | up to 256 KB by default (16 KB without `alloc`); longer ones are dropped without a warning unless you supply a buffer | ❌ dropped, without a warning | any length, but one byte at a time | those longer than your buffer are dropped, without a warning |
 
 | MIDI 2.0 | midi-format 0.9.0 | midi2 0.11.1 | zmidi-ump 0.1.0-alpha.1 | manguebyte-midi 0.2.0 |
 |---|---:|---:|---:|---:|
-| Receive a note | ✅ **14–16 ns** | 24–28 ns | ✅ **14–17 ns** | 27–29 ns |
-| Send a note | ✅ **2–3 ns** | 31–33 ns | 12–14 ns | 11–13 ns |
+| Receive a note | ✅ **5.2–5.3 ns** | 14.4–14.8 ns | 8.4–8.7 ns | 20.4–21.5 ns |
+| Send a note | ✅ **1.2 ns** | 19.1–20.6 ns | 6.9–7.2 ns | 7.1–7.3 ns |
 | Of the 67 messages that MIDI 2.0 defines, unchanged after decoding and encoding | ✅ **67 / 67** | 58 / 67 | ✅ **67 / 67** | ✅ **67 / 67** |
 | Translates between MIDI 1.0 and 2.0 | ✅ yes | ❌ no | ✅ yes | ✅ yes |
 

@@ -1,0 +1,2 @@
+# The same line ends on every system, because tests compare texts.
+* text=auto eol=lf

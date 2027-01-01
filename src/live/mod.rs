@@ -45,15 +45,15 @@
 //!
 //! Every message is emitted in the call that delivers its final byte or word; none is held back until the next message arrives.
 //!
-//! Measured for one note on an AMD Ryzen 9 5950X, Rust 1.100.1, release build with overflow checks (other CPUs differ, so compare
+//! Measured for one note on an AMD Ryzen 9 5950X, Rust 1.101.0, release build with overflow checks (other CPUs differ, so compare
 //! relative times; `docs/research/delay.md` has the methodology and comparison against other crates):
 //!
 //! | Operation (single note) | Time |
 //! |---|---|
-//! | Receive MIDI 1.0 (`ByteStream` → channel, key, velocity) | 5 ns |
-//! | Send MIDI 1.0 (`ChannelMessage::to_bytes`) | 3 ns |
-//! | Receive MIDI 2.0 (`PacketStream` + `Packet::message`) | 14 ns |
-//! | Send MIDI 2.0 (`Voice2::packet`) | 3 ns |
+//! | Receive MIDI 1.0 (`ByteStream` → channel, key, velocity) | 3 ns |
+//! | Send MIDI 1.0 (`ChannelMessage::to_bytes`) | 1 ns |
+//! | Receive MIDI 2.0 (`PacketStream` + `Packet::message`) | 5 ns |
+//! | Send MIDI 2.0 (`Voice2::packet`) | 1 ns |
 //! | Reference: one note over high-speed USB | ~1,000 ns |
 //! | Reference: waking a blocked OS thread | ≥ 13,000 ns |
 //!

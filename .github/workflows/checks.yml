@@ -1,0 +1,69 @@
+name: Checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  # Once a month, because a new version of Rust can change the result without a change here.
+  schedule:
+    - cron: "17 4 3 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo test --release
+
+  lints-and-documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo doc --no-deps --no-default-features
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo package
+
+  oldest-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.88.0 --profile minimal --target thumbv6m-none-eabi
+      - run: cargo +1.88.0 check --all-targets
+      # A processor without a system and without an allocator.
+      - run: cargo +1.88.0 check --no-default-features --target thumbv6m-none-eabi
+
+  # The check of the compiled code, see docs/building.md.
+  crash-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: rustup component add clippy && rustup target add i686-unknown-linux-gnu aarch64-linux-android
+      - run: sudo apt-get update && sudo apt-get install --yes binutils binutils-aarch64-linux-gnu
+      - run: cargo run -p check -- all

@@ -1,31 +1,31 @@
 # How fast live messages are, and where delay comes from
 
-Times are in nanoseconds (ns); 1,000,000 ns are 1 ms. They were measured on an AMD Ryzen 9 5950X (desktop processor) under Linux, with Rust 1.100.1 in a release build with overflow checks. Another processor gives other numbers; compare them with each other.
+Times are in nanoseconds (ns); 1,000,000 ns are 1 ms. They were measured on an AMD Ryzen 9 5950X (desktop processor) under Linux, with Rust 1.101.0 in a release build with overflow checks, on an otherwise idle computer. Two numbers were measured on a busy one; they say so. Another processor gives other numbers; compare them with each other.
 
 ## The answer
 
-1. **The crate adds no noticeable delay.** Receiving or sending a note takes 2 to 16 ns. The message itself needs 1,050 ns on high-speed USB and 960,000 ns on a 5-pin DIN cable.
+1. **The crate adds no noticeable delay.** Receiving or sending a note takes 1 to 5 ns. The message itself needs 1,050 ns on high-speed USB and 960,000 ns on a 5-pin DIN cable.
 2. **What matters more is that no message is held back.** This crate passes on each received message at its last byte. `midly` holds received time code, song position, song select, and tune request messages until the next message arrives — for MIDI Time Code at 25 frames/s (one quarter-frame every 10 ms), that delivers every time code message 10 ms late.
 3. **The delay you can hear comes from the program and the system:** the sound buffer (1 to 5 ms), waking the thread (usually 0.02 ms, sometimes over 1 ms), Bluetooth (7.5 to 15 ms). [What you can do about it](#what-you-can-do).
 
 ## Compared with other crates
 
-"Receive" means: from the bytes or 32-bit words of one note to its channel, key and velocity. "Send" means the opposite. The ranges are the medians of several runs, each of 3,000 passes over 4,096 notes.
+"Receive" means: from the bytes or 32-bit words of one note to its channel, key and velocity. "Send" means the opposite. The ranges are the medians of four runs on two processor cores, each of 3,000 passes over 4,096 notes.
 
 | MIDI 1.0 | midi-format 0.9.0 | midly 0.5.3 | midi-convert 0.2.0 | midi-stream-parser 0.2.0 | manguebyte-midi 0.2.0 | wmidi 4.0.11 |
 |---|---:|---:|---:|---:|---:|---:|
-| Receive a note | 5–6 ns | 21–25 ns | 17–20 ns | 6–7 ns ¹ | 21–24 ns | 10–13 ns ² |
-| Send a note | 2–3 ns | 11–17 ns | 9–10 ns | cannot send | 8–9 ns | 13–14 ns |
+| Receive a note | 2.9 ns | 11.4–11.7 ns | 12.0–12.3 ns | 2.6 ns ¹ | 11.4–11.9 ns | 6.7–6.9 ns ² |
+| Send a note | 1.2 ns | 9.3–9.8 ns | 6.1–6.3 ns | cannot send | 6.0–6.2 ns | 7.0–7.2 ns |
 
 | MIDI 2.0 | midi-format 0.9.0 | midi2 0.11.1 | zmidi-ump 0.1.0-alpha.1 | manguebyte-midi 0.2.0 |
 |---|---:|---:|---:|---:|
-| Receive a note | 14–16 ns | 24–28 ns | 14–17 ns | 27–29 ns |
-| Send a note | 2–3 ns | 31–33 ns | 12–14 ns | 11–13 ns |
+| Receive a note | 5.2–5.3 ns | 14.4–14.8 ns | 8.4–8.7 ns | 20.4–21.5 ns |
+| Send a note | 1.2 ns | 19.1–20.6 ns | 6.9–7.2 ns | 7.1–7.3 ns |
 
 ¹ `midi-stream-parser` gives the raw bytes of each message; your program finds out what they mean. For this test the program did so for notes only. It takes one byte in each call (while `midi-format` receives whole slices in the table).
 ² `wmidi` reads one complete message. It cannot read a stream in which messages arrive in pieces or without their status byte.
 
-The program is in the repository at `docs/research/live-bench/src/main.rs`: `cargo run --release` in that folder. All crates ran in turn within the same run, each run on one processor core. The computer was busy with other work (load average about 100 on 32 threads), so a difference of less than a quarter means little; `midi-format` led every table row in every run.
+The program is in the repository at `docs/research/live-bench/src/main.rs`: `cargo run --release` in that folder. All crates ran in turn within the same run, each run on one processor core. The runs of one crate differ by 8 % at most. On a busy computer all times are more than twice as long.
 
 **When is a message passed on?** `midi-format`, `midi-convert`, `midi-stream-parser` and `manguebyte-midi` pass on every message at its last byte. `midly` does so for notes and clocks, but keeps time code (F1), song position (F2), song select (F3) and tune request (F6) until the next message begins. A clock does not release them.
 
@@ -35,13 +35,13 @@ Median of 2,000 passes over 4,096 messages, measured with `cargo run --release -
 
 | Received | Whole message in one call | One byte in each call |
 |---|---:|---:|
-| Notes | 8 ns | 27 ns |
-| Notes without a repeated status byte (running status) | 7 ns | 16 ns |
-| Notes, every fourth with a clock byte inside | 14 ns | 28 ns |
-| A mix: half notes, half other channel messages and clocks | 13 ns | 26 ns |
+| Notes | 3.8 ns | 10.9 ns |
+| Notes without a repeated status byte (running status) | 3.7 ns | 7.5 ns |
+| Notes, every fourth with a clock byte inside | 7.2 ns | 12.1 ns |
+| A mix: half notes, half other channel messages and clocks | 6.8 ns | 11.8 ns |
 
-- **Pass on all bytes you have in one call.** It is two to over three times faster than one call for each byte. With many notes in one call, a note takes 4 ns instead of the 8 in the table.
-- **The first message after a pause takes some 1,300 to 2,300 ns more,** because the processor's caches hold other data by then. This was measured with a simplified reader.
+- **Pass on all bytes you have in one call.** It is 1.7 to 2.9 times as fast as one call for each byte. With many notes in one call, a note takes 2.3 ns instead of the 3.8 in the table.
+- **The first message after a pause takes some 1,300 to 2,300 ns more,** because the processor's caches hold other data by then. This was measured with a simplified reader, on a busy computer.
 
 ## How long a message is on its way
 

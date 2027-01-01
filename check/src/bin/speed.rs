@@ -1,5 +1,5 @@
 //! Measures how long the live reader takes: `taskset -c 5 cargo run --release -p check --bin speed`, best on a machine
-//! that does nothing else. It is no gate: a busy machine moves the numbers by a quarter and more.
+//! that does nothing else. It is no gate: on a busy machine the numbers more than double.
 //!
 //! The comparison with other crates is a project of its own, `docs/research/live-bench`, because this one has no dependencies.
 
