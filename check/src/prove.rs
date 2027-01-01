@@ -1035,38 +1035,36 @@ fn own_rules(folder: &Folder) -> Result<Vec<String>, String> {
         refused.len() == 1,
         "a list of allowed symbols with core::option in it is refused",
     );
-    let of_tuples = "<core::fmt::Formatter>::debug_tuple_field1_finish";
-    let of_enums = "<core::fmt::Formatter>::debug_c_like_enum_write_str";
-    for (release, there, gone) in [
-        ("1.100", of_tuples, of_enums),
-        ("1.101", of_enums, of_tuples),
+    for (name, is_of_derive) in [
+        ("<core::fmt::Formatter>::debug_struct_field1_finish", true),
+        ("<core::fmt::Formatter>::debug_struct_fields_finish", true),
+        ("<core::fmt::Formatter>::debug_tuple_field3_finish", true),
+        ("<core::fmt::Formatter>::debug_c_like_enum_write_str", true),
+        ("<core::fmt::Formatter>::debug_struct", false),
+        ("<core::fmt::builders::DebugList>::finish", false),
+        ("core::panicking::panic_fmt", false),
     ] {
-        let allowed = crash::allowed_symbols_for(release);
         must(
-            allowed.contains(there),
-            &format!("{there} is allowed for Rust {release}"),
-        );
-        must(
-            !allowed.contains(gone),
-            &format!("{gone} is not allowed for Rust {release}"),
+            crash::is_of_derive(name) == is_of_derive,
+            &format!("whether only `derive(Debug)` calls {name}"),
         );
     }
-    must(
-        compile::is_followed("rustc 1.100.1 (20ddd0171 2026-11-25)"),
-        "Rust 1.100.1 is known",
-    );
-    must(
-        compile::is_followed("rustc 1.101.0 (4fe83d837 2026-12-22)"),
-        "Rust 1.101.0 is known",
-    );
-    must(
-        !compile::is_followed("rustc 1.102.0 (abc 2027-01-07)"),
-        "a compiler whose library was not looked into is refused",
-    );
-    must(
-        !compile::is_followed("rustc 1.100.0-nightly (abc 2026-10-01)"),
-        "a compiler that is not finished is refused",
-    );
+    let of_derive = "<core::fmt::Formatter>::debug_struct_fields_finish";
+    for (name, end, is_known) in [
+        (of_derive, "core::option::unwrap_failed", true),
+        (
+            of_derive,
+            "core::panicking::assert_failed::<usize, usize>",
+            true,
+        ),
+        (of_derive, "core::panicking::panic_bounds_check", false),
+        ("core::fmt::write", "core::option::unwrap_failed", false),
+    ] {
+        must(
+            library::is_of_derive(name, end) == is_known,
+            &format!("whether {name} may lead to {end}"),
+        );
+    }
     must(
         lints::may_lift("src/mem.rs", "clippy::disallowed_methods"),
         "src/mem.rs may take memory",

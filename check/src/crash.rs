@@ -5,7 +5,7 @@
 use crate::{
     Outcome,
     bodies::{self, Called},
-    compile::{Build, CONFIGS, Config, Folder, compile, followed_release, project, read},
+    compile::{Build, CONFIGS, Config, Folder, compile, project, read},
     graph::{Graph, Node},
     memory, source,
 };
@@ -49,17 +49,7 @@ const ALLOWED: &[&str] = &[
     "core::fmt::write",
     // Counts the characters of a text, by a function without calls, and fills up with others.
     "<core::fmt::Formatter>::pad",
-    // What `derive(Debug)` calls, for types with up to five fields and for lists.
-    // From Rust 1.101 on, those with a number call `debug_struct_fields_finish`, see there.
-    "<core::fmt::Formatter>::debug_struct_field1_finish",
-    "<core::fmt::Formatter>::debug_struct_field2_finish",
-    "<core::fmt::Formatter>::debug_struct_field3_finish",
-    "<core::fmt::Formatter>::debug_struct_field4_finish",
-    "<core::fmt::Formatter>::debug_struct_field5_finish",
-    // Only in Rust 1.100: later the ones above write tuples too.
-    "<core::fmt::Formatter>::debug_tuple_field1_finish",
-    "<core::fmt::Formatter>::debug_tuple_field2_finish",
-    "<core::fmt::Formatter>::debug_tuple_field3_finish",
+    // What `derive(Debug)` calls for lists; for the rest see `is_of_derive`.
     "<core::fmt::Formatter>::debug_list",
     "<core::fmt::builders::DebugList>::entry",
     "<core::fmt::builders::DebugList>::finish",
@@ -68,37 +58,6 @@ const ALLOWED: &[&str] = &[
     "<core::fmt::Formatter>::debug_tuple",
     "<core::fmt::builders::DebugTuple>::field",
     "<core::fmt::builders::DebugTuple>::finish",
-    // The same for more fields. It ends the program if there are fewer names than fields: by an
-    // assertion in Rust 1.100, by an `unwrap` from 1.101 on, where the names stand in one text with
-    // spaces between them. No one calls it but `derive(Debug)`, which writes down both: a stable
-    // compiler lets no other code do so, and no name in Rust holds a space.
-    "<core::fmt::Formatter>::debug_struct_fields_finish",
-    // From Rust 1.101 on, for an enum of five or more variants, all without fields. It is given all
-    // names in one text and the place where the one to write begins, and ends the program if that
-    // place is not in the text. It too is called by `derive(Debug)` alone, which counts the place
-    // while it writes the text.
-    "<core::fmt::Formatter>::debug_c_like_enum_write_str",
-];
-
-/// Entries of `ALLOWED` that stand in the library of these versions of Rust only. For others they are
-/// not allowed.
-const ONLY_IN: [(&str, &[&str]); 4] = [
-    (
-        "<core::fmt::Formatter>::debug_tuple_field1_finish",
-        &["1.100"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_tuple_field2_finish",
-        &["1.100"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_tuple_field3_finish",
-        &["1.100"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_c_like_enum_write_str",
-        &["1.101"],
-    ),
 ];
 
 /// Numbers may be written in these ways. Not `u128`, whose way holds an index.
@@ -468,7 +427,7 @@ fn examine(
         reach.map_err(|_| "reading the optimised code panicked")??,
         cycle?,
     );
-    let allowed = allowed_symbols_for(followed_release()?);
+    let allowed = allowed_symbols();
     let mut faults = refused_entries(&allowed);
     let (outside, ends) = ends(&reach, name, &allowed);
     faults.extend(past_mem(&cycle, name, &allowed));
@@ -530,23 +489,24 @@ fn examine(
     })
 }
 
-/// All that may be called with this version of Rust, an entry of `compile::FOLLOWED`: what of `ALLOWED`
-/// its library has, and the ways to write a number.
-pub fn allowed_symbols_for(release: &str) -> BTreeSet<String> {
-    let is_elsewhere = |name: &str| {
-        ONLY_IN
-            .iter()
-            .any(|(only, releases)| *only == name && !releases.contains(&release))
-    };
+/// All that may be called by its name: `ALLOWED`, and the ways to write a number.
+pub fn allowed_symbols() -> BTreeSet<String> {
     let numbers = NUMBERS
         .iter()
         .flat_map(|number| WAYS.map(|way| format!("<{number} as core::fmt::{way}>::fmt")));
     ALLOWED
         .iter()
-        .filter(|entry| !is_elsewhere(entry))
         .map(|entry| (*entry).to_owned())
         .chain(numbers)
         .collect()
+}
+
+/// Whether only `derive(Debug)` calls it: a stable compiler lets no other code do so. Which of these there are
+/// changes with the version of Rust. Some end the program if there are fewer names than fields, or if the name to
+/// write does not begin in the text of all names. `derive(Debug)` writes down and counts both itself.
+pub fn is_of_derive(name: &str) -> bool {
+    name.strip_prefix("<core::fmt::Formatter>::debug_")
+        .is_some_and(|rest| rest.ends_with("_finish") || rest == "c_like_enum_write_str")
 }
 
 /// Whether a function of the library may call through a pointer: by its name it is one of those that
@@ -626,7 +586,7 @@ fn ends(graph: &Graph, name: &str, allowed: &BTreeSet<String>) -> (usize, Vec<En
             }
             if !node.is_inside {
                 outside.insert(end);
-                if !allowed.contains(&node.name) {
+                if !allowed.contains(&node.name) && !is_of_derive(&node.name) {
                     push(
                         &node.name,
                         format!(

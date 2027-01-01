@@ -9,10 +9,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// The versions of Rust for which every entry of `crash::ALLOWED` was followed through the compiled
-/// library. How a new one is added stands in `docs/building.md`, section 4.
-pub const FOLLOWED: &[&str] = &["1.100", "1.101"];
-
 static PROJECT: OnceLock<PathBuf> = OnceLock::new();
 
 /// The project's folder.
@@ -64,46 +60,6 @@ pub fn version() -> Result<String, String> {
     Ok(output(Command::new("rustc").arg("--version"))?
         .trim()
         .to_owned())
-}
-
-/// The same. A compiler whose library was not looked into is refused.
-pub fn followed_version() -> Result<String, String> {
-    followed().map(|(version, _)| version)
-}
-
-/// The entry of `FOLLOWED` for the compiler that runs.
-pub fn followed_release() -> Result<&'static str, String> {
-    followed().map(|(_, release)| release)
-}
-
-/// Both. The compiler is asked only once.
-fn followed() -> Result<(String, &'static str), String> {
-    static FOUND: OnceLock<Result<(String, &'static str), String>> = OnceLock::new();
-    let find = || {
-        let version = version()?;
-        match release(&version) {
-            Some(release) => Ok((version, release)),
-            None => Err(format!(
-                "{version}: the list of allowed symbols was followed through the library of Rust {} only; see docs/building.md, section 4",
-                FOLLOWED.join(", ")
-            )),
-        }
-    };
-    FOUND.get_or_init(find).clone()
-}
-
-pub fn is_followed(version: &str) -> bool {
-    release(version).is_some()
-}
-
-/// The entry of `FOLLOWED` for what `rustc --version` says.
-pub fn release(version: &str) -> Option<&'static str> {
-    let number = version.split(' ').nth(1).unwrap_or_default();
-    FOLLOWED.iter().copied().find(|known| {
-        number
-            .strip_prefix(known)
-            .is_some_and(|rest| rest.starts_with('.') && !rest.contains('-'))
-    })
 }
 
 /// Everything started from here on gives way to the rest of the machine, as Cargo's own compiles

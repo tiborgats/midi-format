@@ -120,7 +120,7 @@
 //! # Safety and memory
 //!
 //! - **Checked panic-free:** A binary checker in this repository (`check/`) inspects compiled machine code (`panic=abort`,
-//!   x86-64/i686/ARM64 on audited Rust versions): the optimised build (`opt-level=3`) for panics or aborts, and the unoptimised
+//!   x86-64/i686/ARM64, Rust 1.101): the optimised build (`opt-level=3`) for panics or aborts, and the unoptimised
 //!   build for recursion and stack depth (direct calls and local tables; indirect calls through user closures/trait objects cannot
 //!   be followed), backed by clippy lints, source checks, and allocation-failure tests across all builds.
 //! - **Fallible OOM handling:** Heap allocations return `OutOfMemory` instead of aborting. Types that own heap buffers omit

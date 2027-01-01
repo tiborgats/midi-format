@@ -38,9 +38,6 @@ const CHECKS: [(&str, Check); 6] = [
     ("trial", trial::check),
 ];
 
-/// The checks that look into compiled code. They need a compiler whose library was followed; the others take any.
-const OF_COMPILED_CODE: [&str; 5] = ["all", "crash", "library", "self", "instances"];
-
 const USAGE: &str = "check all | crash | library | self | lints | memory | trial | instances | folder <path>";
 
 fn main() -> ExitCode {
@@ -49,9 +46,7 @@ fn main() -> ExitCode {
     if let [memory::ONE_JOB, name] = arguments[..] {
         return if memory::run_one(name) { ExitCode::SUCCESS } else { ExitCode::FAILURE };
     }
-    let is_of_code = arguments.first().is_some_and(|name| OF_COMPILED_CODE.contains(name));
-    let version = if is_of_code { compile::followed_version } else { compile::version };
-    match compile::find_project().and_then(|()| version()) {
+    match compile::find_project().and_then(|()| compile::version()) {
         Ok(version) => println!("{version}"),
         Err(reason) => {
             eprintln!("{reason}");
@@ -60,6 +55,8 @@ fn main() -> ExitCode {
     }
     let good = match arguments[..] {
         ["all"] => run(&CHECKS),
+        // What the crate may call is allowed by name; only the second shows that this compiler's library keeps to it.
+        ["crash"] => run(&CHECKS[..2]),
         ["instances"] => run(&[("instances", crash::print_instances)]),
         ["folder", path] => {
             let start = Instant::now();

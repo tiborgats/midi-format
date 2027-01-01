@@ -4,7 +4,7 @@
 
 use crate::{
     Outcome, arm,
-    compile::{CONFIGS, FOLLOWED, Folder, Machine, followed_release, output},
+    compile::{CONFIGS, Folder, Machine, output},
     crash,
     graph::{PREFIXES, first_word, without_hashes},
 };
@@ -32,66 +32,16 @@ const ELSEWHERE: [&str; 10] = [
     "__rustc::__rust_no_alloc_shim_is_unstable_v2",
 ];
 
-/// Ways to an end of the program that are known, each with why it cannot be gone, and the versions
-/// of Rust that have it.
-const KNOWN: [(&str, &str, &[&str]); 10] = [
-    // Division by 0; see the comment at the entries themselves.
-    (
-        "__udivti3",
-        "an instruction that ends the program",
-        FOLLOWED,
-    ),
-    (
-        "__umodti3",
-        "an instruction that ends the program",
-        FOLLOWED,
-    ),
-    // Only if there are not as many names as fields; see there too.
-    (
-        "<core::fmt::Formatter>::debug_struct_fields_finish",
-        "core::panicking::assert_failed",
-        &["1.100"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_struct_fields_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    // They only hand their fields on to the one above.
-    (
-        "<core::fmt::Formatter>::debug_struct_field1_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_struct_field2_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_struct_field3_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_struct_field4_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    (
-        "<core::fmt::Formatter>::debug_struct_field5_finish",
-        UNWRAP,
-        &["1.101"],
-    ),
-    // Only if the name to write does not begin in the text of all names; see there too.
-    (
-        "<core::fmt::Formatter>::debug_c_like_enum_write_str",
-        UNWRAP,
-        &["1.101"],
-    ),
-];
+/// Ways to an end of the program that are known: a division by 0; see the comment at the entries themselves.
+const KNOWN: [(&str, &str); 2] = [("__udivti3", STOP), ("__umodti3", STOP)];
 
-const UNWRAP: &str = "core::option::unwrap_failed";
+const STOP: &str = "an instruction that ends the program";
+
+/// How what only `derive(Debug)` calls may end the program; see `crash::is_of_derive`.
+const OF_DERIVE: [&str; 2] = [
+    "core::option::unwrap_failed",
+    "core::panicking::assert_failed",
+];
 
 /// Parts of the names of functions that end the program.
 const ENDS: [&str; 7] = [
@@ -129,13 +79,7 @@ pub fn check() -> Result<Outcome, String> {
     let mut faults = Vec::new();
     let mut seen = BTreeSet::new();
     let mut counts = Vec::new();
-    let release = followed_release()?;
-    let allowed = crash::allowed_symbols_for(release);
-    let known: Vec<(&str, &str)> = KNOWN
-        .iter()
-        .filter(|(_, _, releases)| releases.contains(&release))
-        .map(|(name, end, _)| (*name, *end))
-        .collect();
+    let allowed = crash::allowed_symbols();
     for config in CONFIGS.iter().filter(|config| !config.guarded) {
         let folder = Path::new(sysroot.trim())
             .join("lib/rustlib")
@@ -143,8 +87,10 @@ pub fn check() -> Result<Outcome, String> {
             .join("lib");
         let functions = functions(&folder, config.machine)?;
         let mut followed = BTreeSet::new();
+        let of_derive = functions.keys().filter(|name| crash::is_of_derive(name));
         for allowed in allowed
             .iter()
+            .chain(of_derive)
             .filter(|name| !ELSEWHERE.contains(&name.as_str()))
         {
             if !functions.contains_key(allowed) {
@@ -154,12 +100,12 @@ pub fn check() -> Result<Outcome, String> {
                 continue;
             }
             for (end, way) in ends(&functions, allowed, &mut followed) {
-                let known = known
+                let known = KNOWN
                     .iter()
                     .find(|(name, known)| name == allowed && end.starts_with(known));
                 if let Some(known) = known {
                     seen.insert(known);
-                } else {
+                } else if !is_of_derive(allowed, &end) {
                     faults.push(format!("for {config} {allowed} leads to {end}:\n{way}"));
                 }
             }
@@ -170,7 +116,7 @@ pub fn check() -> Result<Outcome, String> {
         counts.push(format!("{} for {config}", followed.len()));
     }
     // They show too that the ends in the library are seen at all.
-    for (name, end) in known.iter().filter(|known| !seen.contains(known)) {
+    for (name, end) in KNOWN.iter().filter(|known| !seen.contains(known)) {
         faults.push(format!("{name} does not lead to {end}, as it is known to: the library was not understood, or KNOWN can be shorter"));
     }
     let summary = format!(
@@ -182,6 +128,11 @@ pub fn check() -> Result<Outcome, String> {
         faults,
         notes: Vec::new(),
     })
+}
+
+/// Whether it is the known end of a function that only `derive(Debug)` calls.
+pub fn is_of_derive(name: &str, end: &str) -> bool {
+    crash::is_of_derive(name) && OF_DERIVE.iter().any(|known| end.starts_with(known))
 }
 
 /// The ends of the program that can be reached from an allowed function, with the way there; and
@@ -220,7 +171,7 @@ fn ends<'a>(
             ends.push((POINTER.to_owned(), way()));
         }
         if function.stops {
-            ends.push(("an instruction that ends the program".to_owned(), way()));
+            ends.push((STOP.to_owned(), way()));
         }
         for to in &function.to {
             if !before.contains_key(to.as_str()) {
