@@ -1,5 +1,11 @@
 # midi-format
 
+[![Crates.io](https://img.shields.io/crates/v/midi-format.svg)](https://crates.io/crates/midi-format)
+[![docs.rs](https://img.shields.io/docsrs/midi-format)](https://docs.rs/midi-format)
+[![Checks](https://github.com/tiborgats/midi-format/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/tiborgats/midi-format/actions/workflows/checks.yml)
+[![License: MIT OR Apache-2.0 OR 0BSD](https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0%20%7C%200BSD-blue.svg)](#licence)
+[![MSRV: 1.88.0](https://img.shields.io/badge/MSRV-1.88.0-blue.svg)](https://blog.rust-lang.org/2025/06/26/Rust-1.88.0/)
+
 A Rust crate that reads, edits and writes MIDI files, and decodes and encodes live MIDI messages. It covers MIDI 1.0 and 2.0.
 
 You give it bytes, and it gives you tracks, notes with times in seconds, tempo, lyrics and so on; or the other way round. Opening files and MIDI devices, and playing sound, is left to your program.
